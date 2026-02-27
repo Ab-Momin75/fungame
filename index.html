@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mini Arcade —</title>
+<link rel="stylesheet" href="styles/style.css">
+<style>
+  /* iframe গুলোর জন্য রেসপন্সিভ */
+  iframe {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🎮 Mini Arcade — </h1>
+        <div class="muted"> <strong>ছোট্ট গেমের সমাহার</strong> </div>
+      </div>
+      <div class="nav">
+        <button class="tab active" data-view="hub">🏠 Games Hub</button>
+        <button class="tab" data-view="rps">✊✋✌️ Rock–Paper–Scissors</button>
+        <button class="tab" data-view="catch">🎯 Catch the Dot</button>
+        <button class="tab" data-view="balloon">🎈 Balloon Dodge</button>
+        <button class="tab" data-view="guess">🔢 Number Guess</button>
+        <button class="tab" data-view="memory">🧠 Memory Match</button>
+      </div>
+    </header>
+
+    <main> <!-- এখানে <main> শুরু -->
+
+      <!-- HUB -->
+      <section class="card" id="view-hub">
+        <h2 class="section-title">Games Hub</h2>
+        <div class="grid">
+          <div class="card">
+            <h3 class="section-title">✊✋✌️ Rock–Paper–Scissors</h3>
+            <button class="btn" data-view="rps">Play Now</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">🎯 Catch the Dot</h3>
+            <button class="btn" data-view="catch">Play Now</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">🎈 Balloon Dodge</h3>
+            <button class="btn" data-view="balloon">Play Now</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">🔢 Number Guess</h3>
+            <button class="btn" data-view="guess">Play Now</button>
+          </div>
+          <div class="card">
+            <h3 class="section-title">🧠 Memory Match</h3>
+            <button class="btn" data-view="memory">Play Now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RPS -->
+      <section class="card" id="view-rps" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title">✊✋✌️ Rock–Paper–Scissors</h2>
+          <button class="tab btn-ghost" data-view="hub">⬅ Back</button>
+        </div>
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between">
+          <div class="row chip">You: <span id="rpsYou" class="score" style="margin-left:6px">0</span></div>
+          <div class="row chip">CPU: <span id="rpsCpu" class="score" style="margin-left:6px">0</span></div>
+          <div class="row chip">Result: <span id="rpsMsg" style="margin-left:6px">—</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="rps-choices row" style="justify-content:center;gap:12px">
+          <button data-choice="rock">✊ Rock</button>
+          <button data-choice="paper">✋ Paper</button>
+          <button data-choice="scissors">✌️ Scissors</button>
+        </div>
+        <p class="muted" style="margin-top:10px">Tip: রিসেট বাটনে ক্লিক করে স্কোর রিসেট করুন।</p>
+        <div class="row" style="justify-content:center;margin-top:8px">
+          <button class="btn-ghost" id="rpsReset">Reset</button>
+        </div>
+      </section>
+
+      <!-- Catch the Dot -->
+      <section class১ class="card" id="view-catch" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title">🎯 Catch the Dot</h2>
+          <button class="tab btn-ghost" data-view="hub">⬅ Back</button>
+        </div>
+        <div class="divider"></div>
+        <div class="panel">
+          <div class="chip">Time: <strong id="ctdTime">30</strong>s</div>
+          <div class="chip">Score: <strong id="ctdScore">0</strong></div>
+          <button class="btn" id="ctdStart">▶ Start</button>
+          <button class="btn-ghost" id="ctdReset">Reset</button>
+        </div>
+        <p class="muted">Tip: ✨ হলে বোনাস ৫ পয়েন্ট!!</p>
+        <div class="canvas-wrap" style="margin-top:10px">
+          <div id="dotArea"></div>
+        </div>
+      </section>
+
+      <!-- Balloon Dodge -->
+      <section class="card" id="view-balloon" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title">🎈 Balloon Dodge</h2>
+          <button class="tab btn-ghost" data-view="hub">⬅ Back</button>
+        </div>
+        <div class="divider"></div>
+        <iframe src="balloon.html" style="height:520px;"></iframe>
+      </section>
+
+      <!-- Number Guess -->
+      <section class="card" id="view-guess" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title">🔢 Number Guess</h2>
+          <button class="tab btn-ghost" data-view="hub">⬅ Back</button>
+        </div>
+        <div class="divider"></div>
+        <iframe src="number.html" style="height:320px;"></iframe>
+      </section>
+
+      <!-- Memory Match -->
+      <section class="card" id="view-memory" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h2 class="section-title">🧠 Memory Match</h2>
+          <button class="tab btn-ghost" data-view="hub">⬅ Back</button>
+        </div>
+        <div class="divider"></div>
+        <iframe src="memory.html" style="height:460px;"></iframe>
+      </section>
+
+    </main> <!-- main বন্ধ -->
+
+    <footer></footer>
+
+<script>
+/* ======= View / Tabs ======= */
+const tabs = document.querySelectorAll('.tab');
+const views = ['hub','rps','catch','balloon','guess','memory'];
+
+function show(view){
+  views.forEach(v => {
+    const el = document.getElementById('view-'+v);
+    if(el) el.style.display = (v===view) ? 'block' : 'none';
+  });
+  tabs.forEach(b => b.classList.toggle('active', b.dataset.view === view));
+}
+
+// ট্যাব এবং বাটন ক্লিক
+tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+document.querySelectorAll('button[data-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+
+/* ======= RPS Game ======= */
+const rpsYouEl = document.getElementById('rpsYou');
+const rpsCpuEl = document.getElementById('rpsCpu');
+const rpsMsg = document.getElementById('rpsMsg');
+let you=0, cpu=0;
+const beats = {rock:'scissors', paper:'rock', scissors:'paper'};
+
+document.querySelectorAll('.rps-choices button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const user = btn.dataset.choice;
+    const choices = Object.keys(beats);
+    const comp = choices[Math.floor(Math.random()*3)];
+    let msg = `You: ${icon(user)} vs CPU: ${icon(comp)} — `;
+    if(user === comp){ msg += 'Draw'; }
+    else if(beats[user] === comp){ msg += 'You Win!'; you++; }
+    else { msg += 'CPU Wins!'; cpu++; }
+    rpsYouEl.textContent = you;
+    rpsCpuEl.textContent = cpu;
+    rpsMsg.innerHTML = msg;
+  });
+});
+
+document.getElementById('rpsReset').addEventListener('click', () => {
+  you = cpu = 0;
+  rpsYouEl.textContent = 0;
+  rpsCpuEl.textContent = 0;
+  rpsMsg.textContent = '—';
+});
+
+function icon(x){ return x==='rock'?'✊' : x==='paper'?'✋' : '✌️'; }
+
+/* ======= Catch the Dot ======= */
+const area = document.getElementById('dotArea');
+const startBtn = document.getElementById('ctdStart');
+const resetBtn = document.getElementById('ctdReset');
+const timeEl = document.getElementById('ctdTime');
+const scoreEl = document.getElementById('ctdScore');
+let timer = null, spawnTimer = null, leftTime = 30, score = 0, playing = false;
+
+function spawnDot(){
+  area.innerHTML = '';
+  const dot = document.createElement('div');
+  const bonus = Math.random() < 0.25;
+  dot.className = 'dot';
+  dot.style.width = bonus ? '48px' : '38px';
+  dot.style.height = dot.style.width;
+  dot.style.boxShadow = bonus ? '0 0 0 8px rgba(255,215,0,.22), 0 0 22px rgba(255,215,0,.35)' : '0 0 0 6px rgba(34,211,238,.2)';
+  dot.style.background = bonus ? '#ffd700' : 'var(--accent)';
+  dot.textContent = bonus ? '✨' : '';
+  
+  const rect = area.getBoundingClientRect();
+  const size = parseInt(dot.style.width);
+  const x = Math.random() * (rect.width - size - 8) + 4;
+  const y = Math.random() * (rect.height - size - 8) + 4;
+  dot.style.left = x + 'px';
+  dot.style.top = y + 'px';
+  
+  dot.addEventListener('click', e => {
+    e.stopPropagation();
+    score += bonus ? 5 : 1;
+    scoreEl.textContent = score;
+    spawnDot();
+  });
+  area.appendChild(dot);
+}
+
+function tick(){
+  leftTime--;
+  timeEl.textContent = leftTime;
+  if(leftTime <= 0) endGame();
+}
+
+function startGame(){
+  if(playing) return;
+  playing = true;
+  score = 0; leftTime = 30;
+  scoreEl.textContent = score;
+  timeEl.textContent = leftTime;
+  spawnDot();
+  timer = setInterval(tick, 1000);
+  spawnTimer = setInterval(spawnDot, 900);
+  startBtn.textContent = '⏸ Running';
+  startBtn.disabled = true;
+}
+
+function endGame(){
+  playing = false;
+  clearInterval(timer);
+  clearInterval(spawnTimer);
+  startBtn.textContent = '▶ Start';
+  startBtn.disabled = false;
+  area.innerHTML = '';
+  alert(`⏱️ Time up!\nYour score: ${score}`);
+}
+
+function resetGame(){
+  endGame();
+  score = 0; leftTime = 30;
+  scoreEl.textContent = 0;
+  timeEl.textContent = 30;
+}
+
+startBtn.addEventListener('click', startGame);
+resetBtn.addEventListener('click', resetGame);
+area.addEventListener('click', () => {});
+
+/* ======= শুরুতে হাব দেখাবে ======= */
+show('hub');
+</script>
+</body>
+</html>

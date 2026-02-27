@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Balloon Dodge</title>
+<style>
+  body { 
+    background: #0a0f24; 
+    color: white; 
+    font-family: system-ui, sans-serif; 
+    margin: 0; 
+    padding: 10px;
+    text-align: center;
+  }
+  #game {
+    background: #111;
+    border: 3px solid #555;
+    width: 400px;
+    height: 500px;
+    margin: 15px auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+  .balloon {
+    width: 50px;
+    height: 65px;
+    position: absolute;
+    bottom: 20px;
+    left: 175px;
+    background: radial-gradient(circle at 30% 30%, #ff5555, #cc0000);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transition: left 0.1s;
+  }
+  .balloon::before {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background: white;
+  }
+  .balloon::after {
+    content: '▲';
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    color: white;
+  }
+  .obj {
+    width: 36px;
+    height: 36px;
+    position: absolute;
+    top: -40px;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .point { 
+    background: lime; 
+    animation: pulse 0.6s infinite alternate;
+  }
+  .obstacle { 
+    background: #ffcc00; 
+    background: radial-gradient(#ffff66, #ff9900);
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.2); }
+  }
+  .score {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px 0;
+    color: #0ff;
+    text-shadow: 0 0 10px #0ff;
+  }
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+  }
+  button:hover { background: #555; }
+  .muted { color: #aaa; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h2>Balloon Dodge</h2>
+<div class="score">Score: <span id="score">0</span></div>
+<div id="game">
+  <div id="balloon" class="balloon"></div>
+</div>
+<p>Use ← → Arrow Keys to Move</p>
+<button id="resetBtn">Reset Game</button>
+<p class="muted">Green = +1 Point | Yellow = Game Over</p>
+
+<script>
+const game = document.getElementById('game');
+const balloon = document.getElementById('balloon');
+const scoreEl = document.getElementById('score');
+const resetBtn = document.getElementById('resetBtn');
+
+let bx = 175;
+let score = 0;
+let over = false;
+let objects = [];
+
+// বেলুন মুভমেন্ট
+document.addEventListener('keydown', e => {
+  if (over) return;
+  if (e.key === 'ArrowLeft') {
+    bx = Math.max(0, bx - 25);
+  }
+  if (e.key === 'ArrowRight') {
+    bx = Math.min(364, bx + 25);
+  }
+  balloon.style.left = bx + 'px';
+});
+
+// অবজেক্ট স্পন
+function spawn() {
+  if (over) return;
+  const el = document.createElement('div');
+  const isPoint = Math.random() < 0.7;
+  el.className = 'obj ' + (isPoint ? 'point' : 'obstacle');
+  el.style.left = Math.random() * 364 + 'px';
+  game.appendChild(el);
+  objects.push(el);
+
+  let y = -40;
+  const fall = setInterval(() => {
+    if (over) {
+      clearInterval(fall);
+      return;
+    }
+    y += 5;
+    el.style.top = y + 'px';
+
+    // কলিশন চেক
+    const br = balloon.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    if (
+      er.right > br.left &&
+      er.left < br.right &&
+      er.bottom > br.top &&
+      er.top < br.bottom
+    ) {
+      if (el.classList.contains('point')) {
+        score++;
+        scoreEl.textContent = score;
+        el.remove();
+      } else {
+        over = true;
+        clearInterval(fall);
+        alert(`Game Over!\nYour Score: ${score}`);
+        resetBtn.textContent = 'Play Again';
+      }
+    }
+
+    if (y > 530) {
+      el.remove();
+    }
+  }, 20);
+}
+
+// প্রতি 700ms এ নতুন অবজেক্ট
+const spawnInterval = setInterval(spawn, 700);
+
+// রিসেট ফাংশন
+resetBtn.addEventListener('click', () => {
+  over = false;
+  score = 0;
+  scoreEl.textContent = '0';
+  resetBtn.textContent = 'Reset Game';
+  bx = 175;
+  balloon.style.left = bx + 'px';
+  // সব অবজেক্ট সাফ করা
+  document.querySelectorAll('.obj').forEach(obj => obj.remove());
+  objects = [];
+  // আবার স্পন শুরু (যদি থেমে থাকে)
+  if (!spawnInterval) setInterval(spawn, 700);
+});
+
+// গেম ওভার হলে স্পন বন্ধ
+window.addEventListener('gameover', () => {
+  clearInterval(spawnInterval);
+});
+</script>
+
+</body>
+</html>

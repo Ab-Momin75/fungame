@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Memory Match</title>
+<style>
+  body {
+    background: #0f0c29;
+    background: linear-gradient(to bottom, #302b63, #0f0c29);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 15px;
+    text-align: center;
+    min-height: 100vh;
+  }
+  h2 {
+    margin: 10px 0;
+    font-size: 28px;
+    text-shadow: 0 0 10px #ff00ff;
+  }
+  .info {
+    font-size: 20px;
+    margin: 10px 0;
+    color: #0ff;
+    text-shadow: 0 0 8px #0ff;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-width: 380px;
+    margin: 20px auto;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+  }
+  .card {
+    width: 100%;
+    height: 82px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transform-style: preserve-3d;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+  .card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+  .front, .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: bold;
+  }
+  .back {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+  .front {
+    background: #222;
+    color: #0ff;
+    transform: rotateY(180deg);
+    text-shadow: 0 0 10px #0ff;
+  }
+  .matched {
+    opacity: 0.3;
+    pointer-events: none;
+    transform: scale(0.95);
+    transition: all 0.4s;
+  }
+  button {
+    margin-top: 15px;
+    padding: 12px 28px;
+    font-size: 16px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background: #555;
+    transform: translateY(-2px);
+  }
+  .win {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 999;
+    font-size: 32px;
+    text-shadow: 0 0 20px gold;
+  }
+  .win.show { display: flex; }
+</style>
+</head>
+<body>
+
+<h2>Memory Match</h2>
+<div class="info">Moves: <span id="moves">0</span></div>
+
+<div class="grid" id="grid"></div>
+
+<button id="resetBtn">Reset Game</button>
+
+<div class="win" id="winMessage">
+  <div>অভিনন্দন!</div>
+  <div style="font-size:24px;margin:10px 0;">তুমি জিতেছ!</div>
+  <button onclick="resetGame()" style="margin-top:20px;">Play Again</button>
+</div>
+
+<script>
+const emojis = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']; // ৮ জোড়া
+let cards = [...emojis, ...emojis];
+cards.sort(() => Math.random() - 0.5);
+
+const grid = document.getElementById('grid');
+const movesEl = document.getElementById('moves');
+const winMessage = document.getElementById('winMessage');
+let first = null, second = null, lock = false, moves = 0, matched = 0;
+
+function createCard(val) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="back">?</div>
+      <div class="front">${val}</div>
+    </div>
+  `;
+  card.onclick = () => flip(card, val);
+  return card;
+}
+
+function flip(card, val) {
+  if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  
+  card.classList.add('flipped');
+  moves++;
+  movesEl.textContent = moves;
+
+  if (!first) {
+    first = { card, val };
+    return;
+  }
+
+  second = { card, val };
+  lock = true;
+
+  if (first.val === second.val) {
+    first.card.classList.add('matched');
+    second.card.classList.add('matched');
+    matched += 2;
+    resetTurn();
+    checkWin();
+  } else {
+    setTimeout(() => {
+      first.card.classList.remove('flipped');
+      second.card.classList.remove('flipped');
+      resetTurn();
+    }, 800);
+  }
+}
+
+function resetTurn() {
+  first = second = null;
+  lock = false;
+}
+
+function checkWin() {
+  if (matched === cards.length) {
+    setTimeout(() => {
+      winMessage.classList.add('show');
+    }, 600);
+  }
+}
+
+function resetGame() {
+  grid.innerHTML = '';
+  moves = 0;
+  matched = 0;
+  movesEl.textContent = '0';
+  winMessage.classList.remove('show');
+  cards.sort(() => Math.random() - 0.5);
+  cards.forEach(val => grid.appendChild(createCard(val)));
+}
+
+// প্রথমে গেম শুরু
+resetGame();
+
+document.getElementById('resetBtn').onclick = resetGame;
+</script>
+
+</body>
+</html>

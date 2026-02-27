@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Number Guess</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+    font-family: system-ui, sans-serif;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  h3 {
+    font-size: 32px;
+    margin: 10px 0;
+    text-shadow: 0 0 15px rgba(0,255,255,0.6);
+  }
+  .container {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  input {
+    padding: 14px;
+    font-size: 20px;
+    width: 120px;
+    text-align: center;
+    border: none;
+    border-radius: 12px;
+    margin: 15px 8px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+  input::placeholder {
+    color: #ddd;
+  }
+  button {
+    padding: 14px 28px;
+    font-size: 18px;
+    background: #00d4ff;
+    color: black;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: bold;
+  }
+  button:hover {
+    background: #00ffaa;
+    transform: scale(1.05);
+  }
+  #message {
+    font-size: 26px;
+    margin: 20px 0;
+    min-height: 60px;
+    font-weight: bold;
+    text-shadow: 0 0 10px cyan;
+  }
+  .info {
+    font-size: 18px;
+    margin: 10px 0;
+    color: #a0f;
+  }
+  .win {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 999;
+    font-size: 36px;
+  }
+  .win.show { display: flex; animation: fadeIn 1s; }
+  @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+  canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1000; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h3>Number Guess</h3>
+  <p class="info"> Guess any number between 1-50</p>
+  <!-- <div class="info">তুমি কতগুলো চেষ্টা করবে?</div> -->
+  
+  <input type="number" id="guess" min="1" max="50" placeholder="??">
+  <button onclick="check()">Check</button>
+  
+  <p id="message">একটা সংখ্যা লিখে Check চাপো!</p>
+  
+  <p>চেষ্টা করেছ: <strong id="tries">0</strong></p>
+  <button onclick="resetGame()" style="margin-top:15px; background:#ff4444;">নতুন গেম</button>
+</div>
+
+<div class="win" id="winScreen">
+  <div>অভিনন্দন!</div>
+  <div style="font-size:28px; margin:15px 0;">তুমি জিতেছ মুড়ি খাও!</div>
+  <button onclick="resetGame()" style="background:#00ff88; color:black; padding:12px 30px;">আবার খেলো</button>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+let secretNumber = Math.floor(Math.random() * 50) + 1;
+let tries = 0;
+const messageEl = document.getElementById('message');
+const triesEl = document.getElementById('tries');
+const winScreen = document.getElementById('winScreen');
+
+function check() {
+  const guess = parseInt(document.getElementById('guess').value);
+  if (isNaN(guess) || guess < 1 || guess > 50) {
+    messageEl.textContent = "১-৫০ এর মধ্যে লিখো!";
+    return;
+  }
+  
+  tries++;
+  triesEl.textContent = tries;
+  
+  if (guess === secretNumber) {
+    messageEl.innerHTML = `<span style="color:gold;">সঠিক উত্তর!</span><br>তুমি মাত্র ${tries} চেষ্টায় পেয়েছ!`;
+    winScreen.classList.add('show');
+    launchConfetti();
+  } else if (guess < secretNumber) {
+    messageEl.textContent = "আরেকটু বড় সংখ্যা চেষ্টা করো";
+  } else {
+    messageEl.textContent = "আরেকটু ছোট সংখ্যা চেষ্টা করো";
+  }
+  
+  document.getElementById('guess').value = '';
+  document.getElementById('guess').focus();
+}
+
+function resetGame() {
+  secretNumber = Math.floor(Math.random() * 50) + 1;
+  tries = 0;
+  triesEl.textContent = '0';
+  messageEl.textContent = 'একটা সংখ্যা লিখে Check চাপো!';
+  winScreen.classList.remove('show');
+  document.getElementById('guess').value = '';
+}
+
+// কনফেটি অ্যানিমেশন
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const confetti = [];
+  const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff'];
+  
+  for (let i = 0; i < 300; i++) {
+    confetti.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 4 + 1,
+      d: Math.random() * 8 + 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 5,
+      tiltAngle: 0
+    });
+  }
+  
+  let animationFrame;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach((c, i) => {
+      c.tiltAngle += 0.1;
+      c.tilt = Math.sin(c.tiltAngle) * 15;
+      
+      c.y += c.d;
+      if (c.y > canvas.height) confetti.splice(i, 1);
+      
+      ctx.beginPath();
+      ctx.lineWidth = c.r;
+      ctx.strokeStyle = c.color;
+      ctx.moveTo(c.x + c.tilt + c.r / 2, c.y);
+      ctx.lineTo(c.x + c.tilt - c.r / 2, c.y + c.r);
+      ctx.stroke();
+    });
+    
+    if (confetti.length > 0) animationFrame = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// Enter চাপলেও Check হবে
+document.getElementById('guess').addEventListener('keypress', e => {
+  if (e.key === 'Enter') check();
+});
+</script>
+
+</body>
+</html>
